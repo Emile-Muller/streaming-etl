@@ -36,6 +36,8 @@ KAFKA_CONFIG: dict[str, str | int] = {
 	"batch.size": 16384,
 	"client.id": "event-generator",
 }
+
+INTERVAL = 0.1
 	
 def sanitize(obj):
 	"""
@@ -91,7 +93,7 @@ def produce_kafka_events(df_product: pd.DataFrame, df_user: pd.DataFrame) -> Non
 	
 		1. Generates a session via :func:`~session_generator.generate_user_session`.
 		2. Serializes each event with :func:`json_serializer`, keyed by ``user_id``.
-		3. Publishes to ``ecommerce_events`` with a 1-second inter-event delay.
+		3. Publishes to ``ecommerce_events`` with a 0.1-second inter-event delay.
 		4. Registers :func:`delivery_report` as the per-message delivery callback.
 		
 	The loop exits cleanly on ``KeyboardInterrupt``; any other exception is
@@ -112,7 +114,7 @@ def produce_kafka_events(df_product: pd.DataFrame, df_user: pd.DataFrame) -> Non
 					callback=delivery_report
 				)
 				producer.poll(0)
-				time.sleep(1)
+				time.sleep(INTERVAL)
 
 	except KeyboardInterrupt:
 		logger.info("Interrupted by user, shutting down...")
